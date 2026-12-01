@@ -1,0 +1,10 @@
+{
+  "project": "vox systems",
+  "tag": "NAUK NAUK",
+  "robot": { "name": "Nauknaukbot", "appearance": "Inline SVG robot with cyan face, floating motion, and raised-arm pose" },
+  "scenes": [
+    { "timestamp": "00:00 - 00:03", "dialogue": "Welcome visitors, loading real-time translation streams now.", "media_present": false },
+    { "timestamp": "00:04 - 00:11", "dialogue": "Processing Spanish, Hindi, Cybertronian, simultaneously. Error 404, too many realities detected.", "media_present": true, "media_type": "MEDIA" },
+    { "timestamp": "00:12 - 00:15", "dialogue": "System reset. Let's stick to standard English, shall we?", "media_present": false }
+  ]
+}
