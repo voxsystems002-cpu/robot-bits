@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vox Systems — JSON Scene Card</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --cyan: #38bdf8;
+    --ink: #0b0f19;
+    --panel: rgba(15, 23, 42, .92);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 16px;
+    display: grid; place-items: center;
+    background: var(--ink); color: #f8fafc;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .picture-frame {
+    width: min(360px, 100%);
+    aspect-ratio: 2 / 3;
+    min-height: 0;
+    padding: 18px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+    border: 3px solid var(--cyan); border-radius: 24px;
+    background: linear-gradient(180deg, #1b2845, #0f172a);
+    box-shadow: 0 20px 40px #000b, 0 0 20px #38bdf840;
+  }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #94a3b8; }
+  .tag-badge { padding: 4px 8px; border-radius: 6px; color: var(--cyan); background: #38bdf824; border: 1px solid #38bdf84d; }
+  .stage { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; margin: 10px 0; }
+  .robot-motion { width: min(170px, 70%); aspect-ratio: 1; animation: float 3s ease-in-out infinite; }
+  .robot-svg { display: block; width: 100%; height: 100%; transition: transform .35s ease; transform-origin: center; }
+  .robot-motion.zoomed .robot-svg { transform: scale(1.2); }
+  @keyframes float { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+  .media-overlay { position: absolute; inset: 10px 0; display: none; flex-direction: column; justify-content: center; align-items: center; gap: 8px; padding: 14px; text-align: center; border: 1px solid var(--cyan); border-radius: 14px; background: #0f172ae8; backdrop-filter: blur(4px); z-index: 3; }
+  .media-overlay.active { display: flex; }
+  .media-pill { padding: 3px 8px; border-radius: 99px; background: #ef4444; color: white; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+  .media-text { margin: 0; font-size: 13px; line-height: 1.4; color: #e2e8f0; overflow-wrap: anywhere; }
+  .info-panel { padding: 12px; border: 1px solid #1e293b; border-radius: 14px; background: var(--panel); }
+  .timestamp { margin-bottom: 4px; color: var(--cyan); font-size: 11px; font-weight: 700; }
+  .dialogue { min-height: 52px; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  button { min-width: 0; padding: 10px 8px; border: 1px solid #334155; border-radius: 10px; background: #1e293b; color: #f8fafc; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  button:hover { background: #334155; }
+  button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  button.primary { background: #0284c7; border-color: var(--cyan); }
+  button.primary:hover { background: #0369a1; }
+  @media (max-height: 580px) { body { padding: 8px; } .picture-frame { height: min(540px, calc(100vh - 16px)); width: auto; aspect-ratio: 2 / 3; } }
+  @media (prefers-reduced-motion: reduce) { .robot-motion { animation: none; } .robot-svg { transition: none; } }
+</style>
+</head>
+<body>
+<main class="picture-frame" aria-label="Interactive JSON scene card">
+  <header class="top-bar">
+    <span id="project-label">VOX SYSTEMS</span>
+    <span class="tag-badge" id="tag-label">NAUK NAUK</span>
+  </header>
+
+  <section class="stage" aria-label="Scene visual">
+    <div id="robot-motion" class="robot-motion">
+      <svg id="robot" class="robot-svg" viewBox="0 0 200 200" role="img" aria-label="Animated robot">
+        <ellipse cx="100" cy="182" rx="35" ry="6" fill="#38bdf840"/>
+        <path d="M68 105 C68 85 132 85 132 105 L124 155 C120 172 80 172 76 155 Z" fill="#f8fafc"/>
+        <path id="arm-left" d="M64 108 Q40 120 45 142" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <path id="arm-right" d="M136 108 Q160 120 155 142" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <rect x="52" y="25" width="96" height="68" rx="22" fill="#f8fafc"/>
+        <rect x="60" y="33" width="80" height="52" rx="15" fill="#0f172a"/>
+        <path d="M74 55 Q82 45 90 55" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M110 55 Q118 45 126 55" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M88 68 Q100 78 112 68" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+    <div id="media-box" class="media-overlay" aria-live="polite">
+      <span class="media-pill">MEDIA STREAM ACTIVE</span>
+      <p id="media-desc" class="media-text"></p>
+    </div>
+  </section>
+
+  <section class="info-panel" aria-live="polite">
+    <div id="scene-time" class="timestamp"></div>
+    <div id="scene-dialogue" class="dialogue"></div>
+    <div class="controls">
+      <button id="next-btn" class="primary" type="button">Next Scene</button>
+      <button id="copy-btn" type="button">Copy JSON</button>
+    </div>
+  </section>
+</main>
+<script>
+// Repository starter: replace this object with your own scene data.
+const projectData = {
+  project: "vox systems",
+  tag: "NAUK NAUK",
+  duration: "00:15",
+  scenes: [
+    {
+      timestamp: "00:00 - 00:03",
+      dialogue: "Welcome visitors, loading real-time translation streams now.",
+      zoom: false,
+      armsUp: true,
+      media_overlay: { present: false, description: "" }
+    },
+    {
+      timestamp: "00:04 - 00:11",
+      dialogue: "Processing Spanish, Hindi, Cybertronian simultaneously. Error 404: too many realities detected.",
+      zoom: true,
+      armsUp: false,
+      media_overlay: {
+        present: true,
+        description: "In-house project MEDIA stream displayed across the screen for the robot to view."
+      }
+    },
+    {
+      timestamp: "00:12 - 00:15",
+      dialogue: "System reset. Let's stick to standard English, shall we?",
+      zoom: false,
+      armsUp: false,
+      media_overlay: { present: false, description: "" }
+    }
+  ]
+};
+
+let currentIndex = 0;
+const $ = (id) => document.getElementById(id);
+
+function renderScene() {
+  const scene = projectData.scenes[currentIndex];
+  if (!scene) return;
+
+  $("project-label").textContent = projectData.project || "SCENE CARD";
+  $("tag-label").textContent = projectData.tag || "";
+  $("scene-time").textContent = scene.timestamp || "";
+  $("scene-dialogue").textContent = scene.dialogue || "";
+  $("next-btn").textContent = `Next Scene (${currentIndex + 1}/${projectData.scenes.length})`;
+
+  const media = scene.media_overlay || {};
+  $("media-desc").textContent = media.description || "";
+  $("media-box").classList.toggle("active", Boolean(media.present));
+  $("robot-motion").classList.toggle("zoomed", Boolean(scene.zoom));
+
+  const left = scene.armsUp ? "M64 108 Q35 95 30 75" : "M64 108 Q40 120 45 142";
+  const right = scene.armsUp ? "M136 108 Q165 95 170 75" : "M136 108 Q160 120 155 142";
+  $("arm-left").setAttribute("d", left);
+  $("arm-right").setAttribute("d", right);
+}
+
+function nextScene() {
+  currentIndex = (currentIndex + 1) % projectData.scenes.length;
+  renderScene();
+}
+
+async function copyJSON() {
+  const button = $("copy-btn");
+  const text = JSON.stringify(projectData, null, 2);
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      if (!copied) throw new Error("Copy command was not accepted");
+    }
+    button.textContent = "Copied!";
+  } catch (error) {
+    button.textContent = "Copy failed";
+    console.error("JSON copy failed:", error);
+  }
+  window.setTimeout(() => { button.textContent = "Copy JSON"; }, 1500);
+}
+
+$("next-btn").addEventListener("click", nextScene);
+$("copy-btn").addEventListener("click", copyJSON);
+renderScene();
+</script>
+</body>
+</html>
